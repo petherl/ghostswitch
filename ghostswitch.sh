@@ -1,6 +1,3 @@
-# GhostSwitch - Auto Tor IP Changer
-# Author: HErl (https://github.com/petherl/ghostswitch.git)
-# License: GNU GPL v3.0
 #!/bin/bash
 
 G="\033[1;32m"
@@ -20,51 +17,36 @@ banner() {
 #     # #    # #    # #    #   #      #     # ##  ## #   #   #    # #    # 
  #####  #    #  ####   ####    #       #####  #    # #   #    ####  #    # 
 
-        GhostSwitch v1.0 - Auto Tor IP Changer
+        GhostSwitch v1.0.1 - Auto Tor IP Changer
         Author: HErl
         Repo: https://github.com/petherl/ghostswitch.git
 ${N}"
 }
 
-check_deps() {
+check_tor() {
   if ! command -v tor >/dev/null 2>&1; then
-    echo -e "${Y}[+] Installing tor...${N}"
-    sudo apt update && sudo apt install tor -y
+    echo -e "${R}[-] Tor is not installed. Please install Tor manually using your package manager.${N}"
+    exit 1
   fi
-
-  if ! command -v pip3 >/dev/null 2>&1; then
-    echo -e "${Y}[+] Installing pip3...${N}"
-    sudo apt install python3-pip -y
-  fi
-
-  python3 -c "import requests" 2>/dev/null || {
-    echo -e "${Y}[+] Installing Python requests[socks]...${N}"
-    pip3 install requests[socks]
-  }
 }
 
 get_ip() {
-  python3 - <<EOF
-import requests
-ip = requests.get("http://checkip.amazonaws.com", proxies={"http":"socks5h://127.0.0.1:9050","https":"socks5h://127.0.0.1:9050"}).text.strip()
-print(ip)
-EOF
+  curl --socks5-hostname 127.0.0.1:9050 -s http://checkip.amazonaws.com
 }
 
 change_ip() {
   echo -e "${C}[#] Reloading Tor service...${N}"
   sudo service tor reload
   sleep 2
-  echo -e "${G}[+] New IP: $(get_ip)${N}"
+  new_ip=$(get_ip)
+  echo -e "${G}[+] New IP: $new_ip${N}"
 }
 
-# MAIN
 banner
-check_deps
+check_tor
 sudo service tor start
 
 echo -e "${Y}[!] Set SOCKS Proxy in browser: 127.0.0.1:9050${N}"
-
 echo -e "${C}[+] Delay between IP changes (seconds):${N} "
 read delay
 
