@@ -19,9 +19,9 @@ Built in pure Bash — no bullshit, no bloated dependencies, just raw shell powe
 
 ## Requirements (Handled Automatically)
 
-- Tor (`apt install tor`)
-- Python3 + `requests[socks]` (used for checking IPs)
-- Modifies `/etc/tor/torrc` for control port use
+- **Tor** (`apt install tor`) — core engine for anonymous routing  
+- **curl** — used for IP checks via SOCKS5 (usually pre-installed)  
+- Modifies `/etc/tor/torrc` to enable control and SOCKS port usage  
 
 
 ## Install This Shit
