@@ -1,4 +1,3 @@
-nano install.sh
 #!/bin/bash
 
 G="\033[1;32m"
